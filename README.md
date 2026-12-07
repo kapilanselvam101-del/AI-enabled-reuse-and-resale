@@ -242,3 +242,8 @@ Developed as a full-stack development project using React, FastAPI, and PostgreS
 ## 📜 License
 
 This project is currently developed for educational and portfolio purposes.
+## 🖥️ Application Screenshots
+
+### Homepage
+
+![ReUse AI Homepage](screenshots/homepage.png)
