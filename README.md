@@ -1,63 +1,68 @@
 
-# ♻️ ReUse AI – Sustainable Reuse & Resale Marketplace
+# ♻️ ReUse AI – AI-Enabled Reuse & Resale Marketplace
 
-A full-stack web application designed to promote sustainable shopping by connecting buyers and sellers through a digital reuse and resale marketplace.
+A full-stack web-based reuse and resale marketplace designed to encourage sustainable shopping by connecting buyers and sellers through a simple, user-friendly platform.
 
-ReUse AI allows users to list pre-owned products, discover items, upload product images, add products to their cart, and place demo orders.
+ReUse AI allows users to explore second-hand products, create listings, upload product images, manage shopping carts, and place demo orders.
 
----
+## 🚀 Latest Update
 
-## 🌱 Project Overview
+The project has received a major frontend and functionality update, including:
 
-ReUse AI aims to reduce waste and encourage a circular economy by making it easier for people to reuse and resell products.
+- 🎨 **Premium UI redesign** with a modern, clean, earthy color theme.
+- 🔐 **User Authentication** with registration and login.
+- 🛍️ **Product Marketplace** to explore available second-hand products.
+- 📸 **Product Image Upload** with support for JPEG, PNG, and WebP.
+- 🏷️ **Seller Listings** to create and manage product listings.
+- 🛒 **Shopping Cart** to add and manage products.
+- 📦 **Order Management** to view placed orders and order history.
+- 💳 **Demo Checkout** to simulate the buying process without real payments.
+- 📱 Improved navigation and user experience.
 
-Instead of throwing away unused items, users can give them a second life by selling them to someone who needs them.
+## 🛠️ Technology Stack
 
----
+### Frontend
+- React.js
+- Vite
+- JavaScript
+- CSS
 
-## ✨ Features
+### Backend
+- Python
+- FastAPI
+- SQLAlchemy
+- JWT Authentication
 
-### 👤 User Management
-- User registration and login
-- JWT-based authentication
-- Personal user dashboard
+### Database
+- PostgreSQL
 
-### 🛍️ Marketplace
-- Browse available products
-- Explore product categories
-- View product information
-- Upload product images
-- Create product listings
-- View your own listings
+## ✨ Key Features
 
-### 🛒 Shopping
-- Add products to cart
-- View cart items and total price
-- Demo checkout
-- View order history
+### 👤 User Authentication
+- Create a new account.
+- Secure login using JWT authentication.
+- Access account-related features.
 
-### 🎨 User Interface
-- Modern responsive design
-- Clean marketplace layout
-- Product cards and category navigation
-- Mobile-friendly interface
+### 🔍 Explore Products
+- Browse available second-hand products.
+- Explore products across different categories.
+- View product details and images.
 
----
+### 🏪 Sell Products
+- Create new product listings.
+- Add product descriptions, prices, and conditions.
+- Upload product images.
+- Manage your own listings.
 
-## 🧰 Technology Stack
+### 🛒 Shopping Cart
+- Add products to the cart.
+- Review selected products.
+- View the cart total.
 
-| Technology | Purpose |
-|---|---|
-| React.js | Frontend |
-| Vite | Frontend development server |
-| CSS | Styling and responsive design |
-| Python | Backend programming |
-| FastAPI | REST API |
-| PostgreSQL | Database |
-| SQLAlchemy | Database ORM |
-| JWT | Authentication |
-
----
+### 📦 Orders
+- Complete a simulated checkout.
+- View order history.
+- Track orders through the application.
 
 ## 📂 Project Structure
 
@@ -66,67 +71,42 @@ REUSE PROJECT/
 │
 ├── backend/
 │   ├── main.py
-│   ├── database.py
 │   ├── models.py
+│   ├── database.py
 │   ├── schemas.py
 │   ├── requirements.txt
 │   └── uploads/
 │
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── main.jsx
-│   │
-│   ├── public/
-│   ├── package.json
-│   └── index.html
-│
-├── README.md
-└── .gitignore
+└── frontend/
+    ├── src/
+    │   ├── App.jsx
+    │   ├── App.css
+    │   └── ...
+    ├── package.json
+    └── index.html
 ```
 
----
+*The structure may vary slightly depending on the latest project files.*
 
-## ⚙️ Installation and Setup
+## ⚙️ Installation & Setup
 
-### 1. Prerequisites
-
-Install the following software:
-
-- Python 3
-- Node.js and npm
-- PostgreSQL
-- Visual Studio Code
-- Git
-
-### 2. Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/kapilanselvam101-del/AI-enabled-reuse-and-resale.git
-```
-
-Navigate into the project:
-
-```bash
 cd AI-enabled-reuse-and-resale
 ```
 
-### 3. Backend Setup
+### 2. Backend Setup
 
 Open a terminal:
 
 ```bash
 cd backend
-```
-
-Create a virtual environment:
-
-```bash
 python -m venv .venv
 ```
 
-Activate it on Windows PowerShell:
+Activate the virtual environment on Windows:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -138,7 +118,7 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Configure your PostgreSQL database connection using your local environment configuration.
+Configure your PostgreSQL database and environment variables according to the project's backend configuration.
 
 Start the backend:
 
@@ -146,25 +126,20 @@ Start the backend:
 python -m uvicorn main:app --reload
 ```
 
-Backend URL:
+Backend API:
 
 http://127.0.0.1:8000
 
-API documentation:
+API Documentation:
 
 http://127.0.0.1:8000/docs
 
-### 4. Frontend Setup
+### 3. Frontend Setup
 
 Open another terminal:
 
 ```bash
 cd frontend
-```
-
-Install dependencies:
-
-```bash
 npm install
 ```
 
@@ -174,76 +149,58 @@ Start the frontend:
 npm run dev
 ```
 
-If PowerShell blocks npm scripts on Windows, use:
+If PowerShell blocks the npm command, use:
 
 ```powershell
 npm.cmd run dev
 ```
 
-Frontend URL is displayed in the terminal, usually:
+Open the local URL displayed in the terminal, usually:
 
 http://localhost:5173
 
----
-
 ## 🗄️ Database
 
-ReUse AI uses PostgreSQL to store application data.
-
-The database manages information such as:
+ReUse AI uses PostgreSQL to store application data, including:
 
 - User accounts
-- Product categories
 - Product listings
-- Shopping cart items
-- Orders and order details
+- Categories
+- Cart information
+- Orders and order items
 
-Configure your database credentials locally. Never upload passwords or secret environment variables to GitHub.
+A PostgreSQL database must be configured before running the application.
 
----
+## 🔒 Security & Payment Information
 
-## 💳 Payment Information
+- Authentication uses JWT tokens.
+- Database credentials and secret keys should be stored in environment variables.
+- Never upload `.env` files or private credentials to GitHub.
+- Checkout currently uses a demo confirmation flow. No real money is charged.
+- Real payment gateway integration and seller payouts are not yet implemented.
 
-The current checkout process is a **demo checkout**.
+## 🔮 Future Enhancements
 
-No real payment is processed and no actual money is transferred.
+- AI-powered product recommendations.
+- AI-based product categorization.
+- Real payment gateway integration.
+- Seller payout system.
+- Product reviews and ratings.
+- Advanced search and filtering.
+- Deployment to a cloud hosting platform.
 
-Real payment gateway integration is planned for a future version.
+## 🎯 Project Objective
 
----
+The main objective of ReUse AI is to promote sustainable consumption by making the buying and selling of pre-owned products easier and more accessible.
 
-## 🚀 Future Enhancements
-
-- AI-powered product recommendations
-- AI-based product categorization
-- Real payment gateway integration
-- Seller payout system
-- Product search and advanced filters
-- Product ratings and reviews
-- Notifications and messaging
-- Deployment to a cloud platform
-
----
-
-## 🎯 Project Goal
-
-To encourage sustainable consumption by creating a convenient digital marketplace where unused products can find new owners.
-
-**Reduce Waste. Reuse More. Build a Sustainable Future.**
-
----
+By encouraging the reuse of products, the platform aims to reduce unnecessary waste and support a circular economy.
 
 ## 👨‍💻 Developer
 
-Developed as a full-stack development project using React, FastAPI, and PostgreSQL.
+**Developed as a Full-Stack Development Project**
 
----
+**Technologies:** React.js | FastAPI | Python | PostgreSQL
 
-## 📜 License
+## 📄 License
 
-This project is currently developed for educational and portfolio purposes.
-## 🖥️ Application Screenshots
-
-### Homepage
-
-![ReUse AI Homepage](screenshots/homepage.png)
+This project is currently developed for educational and demonstration purposes.
