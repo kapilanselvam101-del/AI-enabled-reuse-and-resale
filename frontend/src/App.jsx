@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import './App.css'
 
@@ -59,7 +60,7 @@ function App() {
       if (!response.ok) throw new Error('Backend unavailable')
       const data = await response.json()
       setBackendStatus('Connected')
-      setBackendMessage(data.message)
+      setBackendMessage(data.message || 'API is online')
     } catch {
       setBackendStatus('Disconnected')
       setBackendMessage('Backend connection failed')
@@ -159,9 +160,22 @@ function App() {
     return true
   }
 
+  function goHome() {
+    setPage('home')
+    setNotice('')
+  }
+
+  function scrollToSection(id) {
+    setPage('home')
+    setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    }, 100)
+  }
+
   function openSell() {
     setNotice('')
     if (!requireLogin('Please log in before publishing a product.')) return
+    setProductNotice('')
     setPage('sell')
   }
 
@@ -264,6 +278,7 @@ function App() {
       return
     }
 
+    if (imagePreview) URL.revokeObjectURL(imagePreview)
     setSelectedImage(file)
     setImagePreview(URL.createObjectURL(file))
     setProductNotice('')
@@ -314,14 +329,11 @@ function App() {
         const imageData = new FormData()
         imageData.append('image', selectedImage)
 
-        const imageResponse = await fetch(
-          `${API}/products/${data.id}/image`,
-          {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${accessToken}` },
-            body: imageData
-          }
-        )
+        const imageResponse = await fetch(`${API}/products/${data.id}/image`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}` },
+          body: imageData
+        })
 
         const imageResult = await imageResponse.json()
 
@@ -338,13 +350,11 @@ function App() {
       }
 
       setProductNotice('Product and image published successfully!')
-
       form.reset()
       removeSelectedImage()
 
       await loadMarketplace()
       await loadMyListings()
-
       setPage('my-listings')
     } catch {
       setProductNotice('Unable to connect to the server.')
@@ -490,30 +500,68 @@ function App() {
   }
 
   function productImage(product) {
-    return product.image_url
-      ? `${API}${product.image_url}`
-      : ''
+    return product.image_url ? `${API}${product.image_url}` : ''
+  }
+
+  function categoryName(categoryId) {
+    return categories.find(category => category.id === categoryId)?.name || 'Other'
+  }
+
+  function productIcon(product) {
+    return categoryIcons[categoryName(product.category_id)] || '📦'
+  }
+
+  function StatusMessage({ children }) {
+    return children ? <p className="auth-notice" role="status">{children}</p> : null
+  }
+
+  function ProductCard({ product }) {
+    const image = productImage(product)
+
+    return (
+      <article className="product-card">
+        <div className="product-image-wrap">
+          {image ? (
+            <img className="product-image" src={image} alt={product.title} />
+          ) : (
+            <div className="product-image-placeholder">{productIcon(product)}</div>
+          )}
+          <span className="product-condition">{product.condition}</span>
+        </div>
+
+        <div className="product-card-content">
+          <span className="product-category">{categoryName(product.category_id)}</span>
+          <h3>{product.title}</h3>
+          <p className="product-description">{product.description}</p>
+
+          <div className="product-card-bottom">
+            <strong className="product-price">{money(product.price)}</strong>
+            <button
+              className="primary-button product-add-button"
+              onClick={() => addToCart(product.id)}
+            >
+              Add to Cart +
+            </button>
+          </div>
+        </div>
+      </article>
+    )
   }
 
   return (
     <div className="app">
       <header className="navbar">
-        <button className="brand brand-button" onClick={() => setPage('home')}>
+        <button className="brand brand-button" onClick={goHome}>
           <span className="brand-icon">R</span>
           <span>ReUse<span className="brand-ai">AI</span></span>
         </button>
 
         <nav className="nav-links">
-          <button onClick={() => setPage('home')}>Home</button>
-          <button onClick={() => {
-            setPage('home')
-            document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' })
-          }}>Categories</button>
-          <button onClick={() => {
-            setPage('home')
-            document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
-          }}>Explore</button>
-
+          <button className={page === 'home' ? 'active' : ''} onClick={goHome}>
+            Home
+          </button>
+          <button onClick={() => scrollToSection('categories')}>Categories</button>
+          <button onClick={() => scrollToSection('products')}>Explore</button>
           {user && (
             <>
               <button onClick={openOrders}>My Orders</button>
@@ -528,7 +576,7 @@ function App() {
               <button className="login-link" onClick={() => setPage('dashboard')}>
                 My Account
               </button>
-              <button className="login-link" onClick={openCart}>
+              <button className="login-link cart-nav-button" onClick={openCart}>
                 🛒 Cart ({cart.item_count || 0})
               </button>
             </>
@@ -536,7 +584,9 @@ function App() {
             <button className="login-link" onClick={() => {
               setNotice('')
               setPage('login')
-            }}>Login</button>
+            }}>
+              Login
+            </button>
           )}
 
           <button className="sell-button" onClick={openSell}>
@@ -547,20 +597,17 @@ function App() {
 
       {page === 'home' && (
         <main>
-
           <section className="hero" id="home">
             <div className="hero-content">
-              <span className="eyebrow">♻ A smarter way to reuse</span>
-              <h1>Give your unused things<span> a new life.</span></h1>
+              <span className="eyebrow">♻ A SMARTER WAY TO REUSE</span>
+              <h1>Give your unused things <span>a new life.</span></h1>
               <p>
                 Discover pre-loved products, find great deals, and give useful
                 things another chance with ReUse AI.
               </p>
 
               <div className="hero-actions">
-                <button className="primary-button" onClick={() =>
-                  document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
-                }>
+                <button className="primary-button" onClick={() => scrollToSection('products')}>
                   Explore Marketplace →
                 </button>
                 <button className="secondary-button" onClick={openSell}>
@@ -570,6 +617,12 @@ function App() {
 
               <div className="hero-note">
                 <span>♻</span> Buy better. Reuse more. Waste less.
+              </div>
+
+              <div className="hero-trust">
+                <div><strong>{products.length}+</strong><span>Listed products</span></div>
+                <div><strong>{categories.length}</strong><span>Categories</span></div>
+                <div><strong>100%</strong><span>Reuse focused</span></div>
               </div>
             </div>
 
@@ -595,11 +648,14 @@ function App() {
 
             <div className="category-grid">
               {categories.map(category => (
-                <button className="category-card" key={category.id}
+                <button
+                  className="category-card"
+                  key={category.id}
                   onClick={() => {
                     setSelectedCategory(String(category.id))
-                    document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
-                  }}>
+                    scrollToSection('products')
+                  }}
+                >
                   <span className="category-icon">
                     {categoryIcons[category.name] || '📦'}
                   </span>
@@ -613,31 +669,39 @@ function App() {
           <section className="products section" id="products">
             <div className="section-heading">
               <div>
-                <span className="eyebrow">MARKETPLACE</span>
+                <span className="eyebrow">THE REUSE MARKETPLACE</span>
                 <h2>Explore products</h2>
+                <p>Find your next favourite item.</p>
               </div>
               <span className="product-count">{visibleProducts.length} products</span>
             </div>
 
-            <div style={{
-              display: 'flex',
-              gap: '10px',
-              flexWrap: 'wrap',
-              marginBottom: '20px'
-            }}>
-              <button className="secondary-button" onClick={() => setSelectedCategory('')}>
+            <div className="category-filters">
+              <button
+                className={`filter-button ${selectedCategory === '' ? 'selected' : ''}`}
+                onClick={() => setSelectedCategory('')}
+              >
                 All products
               </button>
+
               {categories.map(category => (
-                <button key={category.id} className="secondary-button"
-                  onClick={() => setSelectedCategory(String(category.id))}>
-                  {category.name}
+                <button
+                  key={category.id}
+                  className={`filter-button ${
+                    selectedCategory === String(category.id) ? 'selected' : ''
+                  }`}
+                  onClick={() => setSelectedCategory(String(category.id))}
+                >
+                  {categoryIcons[category.name] || '📦'} {category.name}
                 </button>
               ))}
             </div>
 
             {loadingProducts ? (
-              <div className="empty-state"><h3>Loading marketplace...</h3></div>
+              <div className="empty-state">
+                <h3>Loading marketplace...</h3>
+                <p>Getting the latest products for you.</p>
+              </div>
             ) : visibleProducts.length === 0 ? (
               <div className="empty-state">
                 <div className="empty-icon">📦</div>
@@ -651,57 +715,15 @@ function App() {
                 </button>
               </div>
             ) : (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                gap: '20px'
-              }}>
+              <div className="product-grid">
                 {visibleProducts.map(product => (
-                  <article key={product.id} style={{
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '14px',
-                    padding: '20px',
-                    background: '#fff'
-                  }}>
-                    {productImage(product) ? (
-                      <img
-                        src={productImage(product)}
-                        alt={product.title}
-                        style={{
-                          width: '100%',
-                          height: '180px',
-                          objectFit: 'cover',
-                          borderRadius: '10px',
-                          marginBottom: '12px'
-                        }}
-                      />
-                    ) : (
-                      <div style={{ fontSize: '38px', marginBottom: '12px' }}>
-                        {categoryIcons[
-                          categories.find(c => c.id === product.category_id)?.name
-                        ] || '📦'}
-                      </div>
-                    )}
-
-                    <h3>{product.title}</h3>
-                    <p>{product.description}</p>
-                    <h3>{money(product.price)}</h3>
-                    <p>Condition: {product.condition}</p>
-                    <p>
-                      Category: {
-                        categories.find(c => c.id === product.category_id)?.name || 'Other'
-                      }
-                    </p>
-                    <button className="primary-button" onClick={() => addToCart(product.id)}>
-                      Add to Cart 🛒
-                    </button>
-                  </article>
+                  <ProductCard key={product.id} product={product} />
                 ))}
               </div>
             )}
 
-            {productNotice && <p role="status">{productNotice}</p>}
-            {cartNotice && <p role="status">{cartNotice}</p>}
+            <StatusMessage>{productNotice}</StatusMessage>
+            <StatusMessage>{cartNotice}</StatusMessage>
           </section>
 
           <section className="sell-banner">
@@ -710,70 +732,79 @@ function App() {
               <h2>Your unused items could be someone's treasure.</h2>
               <p>Give your products a second life with ReUse AI.</p>
             </div>
-            <button className="banner-button" onClick={openSell}>Get Started →</button>
-          </section>
-        </main>
-      )}
-
-      {page === 'login' && (
-        <main className="auth-page">
-          <section className="auth-card">
-            <div className="auth-logo">R</div>
-            <span className="eyebrow">WELCOME BACK</span>
-            <h1>Login to ReUse AI</h1>
-            <p className="auth-description">
-              Sign in to manage your account and marketplace activity.
-            </p>
-            <form onSubmit={handleAuth}>
-              <label htmlFor="login-email">Email address</label>
-              <input id="login-email" name="email" type="email"
-                placeholder="you@example.com" required />
-              <label htmlFor="login-password">Password</label>
-              <input id="login-password" name="password" type="password"
-                placeholder="Enter your password" minLength="8" required />
-              <button className="auth-submit" type="submit">Login →</button>
-            </form>
-            {notice && <p className="auth-notice" role="status">{notice}</p>}
-            <p className="auth-switch">
-              Don't have an account?{' '}
-              <button onClick={() => { setNotice(''); setPage('register') }}>
-                Create account
-              </button>
-            </p>
-            <button className="back-home" onClick={() => setPage('home')}>
-              ← Back to homepage
+            <button className="banner-button" onClick={openSell}>
+              Get Started →
             </button>
           </section>
         </main>
       )}
 
-      {page === 'register' && (
+      {(page === 'login' || page === 'register') && (
         <main className="auth-page">
           <section className="auth-card">
             <div className="auth-logo">R</div>
-            <span className="eyebrow">JOIN THE COMMUNITY</span>
-            <h1>Create your account</h1>
+            <span className="eyebrow">
+              {page === 'login' ? 'WELCOME BACK' : 'JOIN THE COMMUNITY'}
+            </span>
+            <h1>{page === 'login' ? 'Login to ReUse AI' : 'Create your account'}</h1>
             <p className="auth-description">
-              Join ReUse AI and give useful products another life.
+              {page === 'login'
+                ? 'Sign in to manage your account and marketplace activity.'
+                : 'Join ReUse AI and give useful products another life.'}
             </p>
+
             <form onSubmit={handleAuth}>
-              <label htmlFor="register-name">Full name</label>
-              <input id="register-name" name="name" type="text"
-                placeholder="Enter your name" minLength="2" required />
-              <label htmlFor="register-email">Email address</label>
-              <input id="register-email" name="email" type="email"
-                placeholder="you@example.com" required />
-              <label htmlFor="register-password">Create password</label>
-              <input id="register-password" name="password" type="password"
-                placeholder="At least 8 characters" minLength="8" required />
-              <button className="auth-submit" type="submit">Create Account →</button>
+              {page === 'register' && (
+                <>
+                  <label htmlFor="register-name">Full name</label>
+                  <input
+                    id="register-name"
+                    name="name"
+                    type="text"
+                    placeholder="Enter your name"
+                    minLength="2"
+                    required
+                  />
+                </>
+              )}
+
+              <label htmlFor="auth-email">Email address</label>
+              <input
+                id="auth-email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                required
+              />
+
+              <label htmlFor="auth-password">Password</label>
+              <input
+                id="auth-password"
+                name="password"
+                type="password"
+                placeholder={page === 'login' ? 'Enter your password' : 'At least 8 characters'}
+                minLength="8"
+                required
+              />
+
+              <button className="auth-submit" type="submit">
+                {page === 'login' ? 'Login →' : 'Create Account →'}
+              </button>
             </form>
-            {notice && <p className="auth-notice" role="status">{notice}</p>}
+
+            <StatusMessage>{notice}</StatusMessage>
+
             <p className="auth-switch">
-              Already have an account?{' '}
-              <button onClick={() => { setNotice(''); setPage('login') }}>Login</button>
+              {page === 'login' ? "Don't have an account? " : 'Already have an account? '}
+              <button onClick={() => {
+                setNotice('')
+                setPage(page === 'login' ? 'register' : 'login')
+              }}>
+                {page === 'login' ? 'Create account' : 'Login'}
+              </button>
             </p>
-            <button className="back-home" onClick={() => setPage('home')}>
+
+            <button className="back-home" onClick={goHome}>
               ← Back to homepage
             </button>
           </section>
@@ -781,107 +812,164 @@ function App() {
       )}
 
       {page === 'dashboard' && (
-        <main className="auth-page">
-          <section className="auth-card">
-            <div className="auth-logo">R</div>
+        <main className="page-container">
+          <div className="page-heading">
             <span className="eyebrow">YOUR ACCOUNT</span>
-            <h1>Welcome, {user?.name}!</h1>
-            <p className="auth-description">Welcome to your ReUse AI dashboard.</p>
+            <h1>Welcome back, {user?.name}!</h1>
+            <p>Manage your profile, listings and shopping activity.</p>
+          </div>
 
-            <div>
-              <h3>My Profile</h3>
-              <p>Name: {user?.name}</p>
-              <p>Email: {user?.email}</p>
-              <p>Account type: {user?.role}</p>
-            </div>
+          <div className="dashboard-grid">
+            <section className="dashboard-panel profile-panel">
+              <div className="panel-icon">👤</div>
+              <span className="eyebrow">PROFILE</span>
+              <h2>My Profile</h2>
+              <div className="profile-detail">
+                <span>Name</span><strong>{user?.name}</strong>
+              </div>
+              <div className="profile-detail">
+                <span>Email</span><strong>{user?.email}</strong>
+              </div>
+              <div className="profile-detail">
+                <span>Account type</span><strong>{user?.role}</strong>
+              </div>
+            </section>
 
-            <div>
-              <h3>My Listings ({myListings.length})</h3>
-              <p>You have {myListings.length} listed product(s).</p>
-              <button className="auth-submit" onClick={openMyListings}>
+            <section className="dashboard-panel">
+              <div className="panel-icon">📦</div>
+              <span className="eyebrow">SELLING</span>
+              <h2>My Listings</h2>
+              <div className="dashboard-stat">{myListings.length}</div>
+              <p>Products published by you.</p>
+              <button className="primary-button" onClick={openMyListings}>
                 View My Listings →
               </button>
-              <button className="auth-submit" onClick={() => {
-                setProductNotice('')
-                setPage('sell')
-              }}>+ Publish a Product</button>
-            </div>
-
-            <div>
-              <h3>Shopping</h3>
-              <button className="auth-submit" onClick={openCart}>
-                🛒 View Cart ({cart.item_count || 0})
+              <button className="secondary-button" onClick={openSell}>
+                + Publish a Product
               </button>
-              <button className="auth-submit" onClick={openOrders}>View My Orders</button>
-            </div>
+            </section>
 
-            <button className="back-home" onClick={() => setPage('home')}>
+            <section className="dashboard-panel">
+              <div className="panel-icon">🛒</div>
+              <span className="eyebrow">SHOPPING</span>
+              <h2>Your Cart</h2>
+              <div className="dashboard-stat">{cart.item_count || 0}</div>
+              <p>Items waiting in your cart.</p>
+              <button className="primary-button" onClick={openCart}>
+                View Cart →
+              </button>
+            </section>
+
+            <section className="dashboard-panel">
+              <div className="panel-icon">🧾</div>
+              <span className="eyebrow">PURCHASES</span>
+              <h2>Order History</h2>
+              <p>Review your previous demo purchases.</p>
+              <button className="primary-button" onClick={openOrders}>
+                View My Orders →
+              </button>
+            </section>
+          </div>
+
+          <div className="dashboard-footer-actions">
+            <button className="secondary-button" onClick={goHome}>
               ← Back to marketplace
             </button>
-            <button className="auth-submit" onClick={logout}>Logout →</button>
-          </section>
+            <button className="logout-button" onClick={logout}>
+              Logout →
+            </button>
+          </div>
         </main>
       )}
 
       {page === 'sell' && (
-        <main className="auth-page">
-          <section className="auth-card">
-            <div className="auth-logo">R</div>
+        <main className="page-container">
+          <div className="page-heading">
             <span className="eyebrow">SELL WITH REUSE AI</span>
-            <h1>Publish your product</h1>
-            <p className="auth-description">
-              Enter your product details and upload a product photo.
-            </p>
+            <h1>Give your product a new home.</h1>
+            <p>Add your product details and let others discover it.</p>
+          </div>
 
-            <form onSubmit={handleProductSubmit}>
-              <label htmlFor="product-title">Product name</label>
-              <input id="product-title" name="title" type="text"
-                placeholder="Enter product name" minLength="3"
-                maxLength="150" required />
+          <section className="content-card form-card">
+            <form onSubmit={handleProductSubmit} className="product-form">
+              <div className="form-section-heading">
+                <h2>Product information</h2>
+                <p>Fields marked with * are required.</p>
+              </div>
 
-              <label htmlFor="product-description">Description</label>
-              <textarea id="product-description" name="description"
-                placeholder="Describe your product" minLength="10"
-                maxLength="2000" rows="4" required />
-
-              <label htmlFor="product-image">Product Image</label>
+              <label htmlFor="product-title">Product name *</label>
               <input
-                id="product-image"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleImageChange}
+                id="product-title"
+                name="title"
+                type="text"
+                placeholder="Example: Wireless headphones"
+                minLength="3"
+                maxLength="150"
+                required
               />
 
+              <label htmlFor="product-description">Description *</label>
+              <textarea
+                id="product-description"
+                name="description"
+                placeholder="Describe your product, its features and condition..."
+                minLength="10"
+                maxLength="2000"
+                rows="5"
+                required
+              />
+
+              <label htmlFor="product-image">Product photo</label>
+              <div className="upload-area">
+                <input
+                  id="product-image"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
+                />
+                <p>JPG, PNG or WEBP · Maximum 5 MB</p>
+              </div>
+
               {imagePreview && (
-                <div style={{ margin: '15px 0' }}>
-                  <p>Image Preview:</p>
-                  <img src={imagePreview} alt="Product preview" style={{
-                    width: '100%',
-                    maxHeight: '220px',
-                    objectFit: 'contain',
-                    borderRadius: '12px'
-                  }} />
-                  <button type="button" className="secondary-button"
-                    onClick={removeSelectedImage}>
-                    Remove Image
+                <div className="image-preview-box">
+                  <img src={imagePreview} alt="Product preview" />
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={removeSelectedImage}
+                  >
+                    Remove image
                   </button>
                 </div>
               )}
 
-              <label htmlFor="product-price">Price (₹)</label>
-              <input id="product-price" name="price" type="number"
-                placeholder="Enter price" min="1" step="0.01" required />
+              <div className="form-two-columns">
+                <div>
+                  <label htmlFor="product-price">Price (₹) *</label>
+                  <input
+                    id="product-price"
+                    name="price"
+                    type="number"
+                    placeholder="Enter price"
+                    min="1"
+                    step="0.01"
+                    required
+                  />
+                </div>
 
-              <label htmlFor="product-condition">Product condition</label>
-              <select id="product-condition" name="condition" required defaultValue="">
-                <option value="" disabled>Select condition</option>
-                <option value="New">New</option>
-                <option value="Like New">Like New</option>
-                <option value="Good">Good</option>
-                <option value="Fair">Fair</option>
-              </select>
+                <div>
+                  <label htmlFor="product-condition">Product condition *</label>
+                  <select id="product-condition" name="condition" required defaultValue="">
+                    <option value="" disabled>Select condition</option>
+                    <option value="New">New</option>
+                    <option value="Like New">Like New</option>
+                    <option value="Good">Good</option>
+                    <option value="Fair">Fair</option>
+                  </select>
+                </div>
+              </div>
 
-              <label htmlFor="product-category">Category</label>
+              <label htmlFor="product-category">Category *</label>
               <select id="product-category" name="category_id" required defaultValue="">
                 <option value="" disabled>Select category</option>
                 {categories.map(category => (
@@ -896,9 +984,7 @@ function App() {
               </button>
             </form>
 
-            {productNotice && (
-              <p className="auth-notice" role="status">{productNotice}</p>
-            )}
+            <StatusMessage>{productNotice}</StatusMessage>
 
             <button className="back-home" onClick={() => setPage('dashboard')}>
               ← Back to dashboard
@@ -908,168 +994,169 @@ function App() {
       )}
 
       {page === 'my-listings' && (
-        <main className="auth-page">
-          <section className="auth-card" style={{ maxWidth: '760px' }}>
-            <div className="auth-logo">📦</div>
+        <main className="page-container">
+          <div className="page-heading">
             <span className="eyebrow">YOUR SELLING ACTIVITY</span>
             <h1>My Listings</h1>
-            <p className="auth-description">
-              Manage and track the products you have published.
-            </p>
+            <p>Manage and track the products you have published.</p>
+          </div>
 
-            <button className="secondary-button" onClick={() => loadMyListings()}
-              disabled={myListingsLoading}>
-              {myListingsLoading ? 'Refreshing...' : '↻ Refresh Listings'}
-            </button>
+          <section className="content-card wide-card">
+            <div className="section-toolbar">
+              <div>
+                <h2>Your products</h2>
+                <p>{myListings.length} product(s) listed</p>
+              </div>
+              <button
+                className="secondary-button"
+                onClick={() => loadMyListings()}
+                disabled={myListingsLoading}
+              >
+                {myListingsLoading ? 'Refreshing...' : '↻ Refresh'}
+              </button>
+            </div>
 
             {myListingsLoading ? (
-              <p>Loading your listings...</p>
+              <div className="empty-state"><h3>Loading your listings...</h3></div>
             ) : myListings.length === 0 ? (
               <div className="empty-state">
+                <div className="empty-icon">📦</div>
                 <h3>No listings yet</h3>
                 <p>Publish your first product to see it here.</p>
-                <button className="primary-button" onClick={() => {
-                  setProductNotice('')
-                  setPage('sell')
-                }}>+ Publish a Product</button>
+                <button className="primary-button" onClick={openSell}>
+                  + Publish a Product
+                </button>
               </div>
             ) : (
-              <div>
+              <div className="listing-grid">
                 {myListings.map(product => (
-                  <article key={product.id} style={{
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '12px',
-                    padding: '16px',
-                    marginTop: '14px',
-                    textAlign: 'left'
-                  }}>
-                    {productImage(product) && (
-                      <img src={productImage(product)} alt={product.title}
-                        style={{
-                          width: '100%',
-                          maxHeight: '200px',
-                          objectFit: 'contain',
-                          borderRadius: '10px'
-                        }} />
+                  <article className="listing-card" key={product.id}>
+                    {productImage(product) ? (
+                      <img
+                        className="listing-image"
+                        src={productImage(product)}
+                        alt={product.title}
+                      />
+                    ) : (
+                      <div className="listing-image-placeholder">
+                        {productIcon(product)}
+                      </div>
                     )}
-                    <h3>{product.title}</h3>
-                    <p>{product.description}</p>
-                    <h3>{money(product.price)}</h3>
-                    <p>Condition: {product.condition}</p>
-                    <p>Status: <strong>
-                      {String(product.status).toLowerCase() === 'sold'
-                        ? '🔴 Sold' : '🟢 Available'}
-                    </strong></p>
-                    <p>Product ID: #{product.id}</p>
 
-                    {String(product.status).toLowerCase() === 'available' && (
-                      <>
-                        <button
-                          type="button"
-                          className="secondary-button"
-                          onClick={() => {
-                            setEditNotice('')
-                            setEditingProductId(
-                              editingProductId === product.id ? null : product.id
-                            )
-                          }}
-                        >
-                          {editingProductId === product.id ? 'Cancel Edit' : '✏️ Edit Product'}
-                        </button>
+                    <div className="listing-content">
+                      <div className="listing-topline">
+                        <span className="product-category">{categoryName(product.category_id)}</span>
+                        <span className={`status-pill ${
+                          String(product.status).toLowerCase() === 'sold' ? 'sold' : 'available'
+                        }`}>
+                          {String(product.status).toLowerCase() === 'sold' ? 'Sold' : 'Available'}
+                        </span>
+                      </div>
 
-                        {editingProductId === product.id && (
-                          <form
-                            onSubmit={(event) => handleUpdateProduct(event, product.id)}
-                            style={{
-                              display: 'grid',
-                              gap: '10px',
-                              marginTop: '16px',
-                              paddingTop: '16px',
-                              borderTop: '1px solid #e5e7eb'
+                      <h3>{product.title}</h3>
+                      <p>{product.description}</p>
+                      <strong className="product-price">{money(product.price)}</strong>
+                      <p>Condition: {product.condition}</p>
+                      <p className="listing-id">Product ID: #{product.id}</p>
+
+                      {String(product.status).toLowerCase() === 'available' && (
+                        <>
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            onClick={() => {
+                              setEditNotice('')
+                              setEditingProductId(
+                                editingProductId === product.id ? null : product.id
+                              )
                             }}
                           >
-                            <label htmlFor={`edit-title-${product.id}`}>Product name</label>
-                            <input
-                              id={`edit-title-${product.id}`}
-                              name="title"
-                              defaultValue={product.title}
-                              minLength="3"
-                              maxLength="150"
-                              required
-                            />
+                            {editingProductId === product.id ? 'Cancel Edit' : '✏️ Edit Product'}
+                          </button>
 
-                            <label htmlFor={`edit-description-${product.id}`}>Description</label>
-                            <textarea
-                              id={`edit-description-${product.id}`}
-                              name="description"
-                              defaultValue={product.description}
-                              minLength="10"
-                              maxLength="2000"
-                              rows="4"
-                              required
-                            />
-
-                            <label htmlFor={`edit-price-${product.id}`}>Price (₹)</label>
-                            <input
-                              id={`edit-price-${product.id}`}
-                              name="price"
-                              type="number"
-                              min="0.01"
-                              step="0.01"
-                              defaultValue={product.price}
-                              required
-                            />
-
-                            <label htmlFor={`edit-condition-${product.id}`}>Condition</label>
-                            <select
-                              id={`edit-condition-${product.id}`}
-                              name="condition"
-                              defaultValue={product.condition}
-                              required
+                          {editingProductId === product.id && (
+                            <form
+                              className="product-form edit-form"
+                              onSubmit={event => handleUpdateProduct(event, product.id)}
                             >
-                              <option value="New">New</option>
-                              <option value="Like New">Like New</option>
-                              <option value="Good">Good</option>
-                              <option value="Fair">Fair</option>
-                            </select>
+                              <label htmlFor={`edit-title-${product.id}`}>Product name</label>
+                              <input
+                                id={`edit-title-${product.id}`}
+                                name="title"
+                                defaultValue={product.title}
+                                minLength="3"
+                                maxLength="150"
+                                required
+                              />
 
-                            <label htmlFor={`edit-category-${product.id}`}>Category</label>
-                            <select
-                              id={`edit-category-${product.id}`}
-                              name="category_id"
-                              defaultValue={String(product.category_id)}
-                              required
-                            >
-                              {categories.map(category => (
-                                <option key={category.id} value={category.id}>
-                                  {category.name}
-                                </option>
-                              ))}
-                            </select>
+                              <label htmlFor={`edit-description-${product.id}`}>Description</label>
+                              <textarea
+                                id={`edit-description-${product.id}`}
+                                name="description"
+                                defaultValue={product.description}
+                                minLength="10"
+                                maxLength="2000"
+                                rows="4"
+                                required
+                              />
 
-                            <button className="auth-submit" type="submit">
-                              Save Changes
-                            </button>
-                          </form>
-                        )}
-                      </>
-                    )}
+                              <label htmlFor={`edit-price-${product.id}`}>Price (₹)</label>
+                              <input
+                                id={`edit-price-${product.id}`}
+                                name="price"
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                defaultValue={product.price}
+                                required
+                              />
+
+                              <label htmlFor={`edit-condition-${product.id}`}>Condition</label>
+                              <select
+                                id={`edit-condition-${product.id}`}
+                                name="condition"
+                                defaultValue={product.condition}
+                                required
+                              >
+                                <option value="New">New</option>
+                                <option value="Like New">Like New</option>
+                                <option value="Good">Good</option>
+                                <option value="Fair">Fair</option>
+                              </select>
+
+                              <label htmlFor={`edit-category-${product.id}`}>Category</label>
+                              <select
+                                id={`edit-category-${product.id}`}
+                                name="category_id"
+                                defaultValue={String(product.category_id)}
+                                required
+                              >
+                                {categories.map(category => (
+                                  <option key={category.id} value={category.id}>
+                                    {category.name}
+                                  </option>
+                                ))}
+                              </select>
+
+                              <button className="auth-submit" type="submit">
+                                Save Changes
+                              </button>
+                            </form>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </article>
                 ))}
               </div>
             )}
 
-            {myListingsNotice && (
-              <p className="auth-notice" role="status">{myListingsNotice}</p>
-            )}
-            {editNotice && (
-              <p className="auth-notice" role="status">{editNotice}</p>
-            )}
+            <StatusMessage>{myListingsNotice}</StatusMessage>
+            <StatusMessage>{editNotice}</StatusMessage>
 
-            <button className="auth-submit" onClick={() => {
-              setProductNotice('')
-              setPage('sell')
-            }}>+ Publish Another Product</button>
+            <button className="primary-button" onClick={openSell}>
+              + Publish Another Product
+            </button>
             <button className="back-home" onClick={() => setPage('dashboard')}>
               ← Back to dashboard
             </button>
@@ -1078,85 +1165,74 @@ function App() {
       )}
 
       {page === 'cart' && (
-        <main className="auth-page">
-          <section className="auth-card" style={{ maxWidth: '760px' }}>
-            <div className="auth-logo">🛒</div>
+        <main className="page-container">
+          <div className="page-heading">
             <span className="eyebrow">YOUR SHOPPING CART</span>
             <h1>Shopping Cart</h1>
+            <p>Review your items before continuing to demo checkout.</p>
+          </div>
 
+          <section className="content-card wide-card">
             {cartLoading ? (
-              <p>Loading your cart...</p>
+              <div className="empty-state"><h3>Loading your cart...</h3></div>
             ) : cart.items.length === 0 ? (
               <div className="empty-state">
+                <div className="empty-icon">🛒</div>
                 <h3>Your cart is empty</h3>
                 <p>Explore the marketplace and add something you like.</p>
-                <button className="primary-button" onClick={() => setPage('home')}>
+                <button className="primary-button" onClick={goHome}>
                   Explore Products
                 </button>
               </div>
             ) : (
               <>
-                {cart.items.map(item => (
-                  <article key={item.cart_item_id} style={{
-                    display: 'flex',
-                    gap: '18px',
-                    alignItems: 'center',
-                    borderBottom: '1px solid #e5e7eb',
-                    padding: '18px 0',
-                    flexWrap: 'wrap'
-                  }}>
-                    {item.image_url ? (
-                      <img
-                        src={productImage(item)}
-                        alt={item.title}
-                        style={{
-                          width: '130px',
-                          height: '120px',
-                          objectFit: 'cover',
-                          borderRadius: '12px'
-                        }}
-                      />
-                    ) : (
-                      <div style={{
-                        width: '130px',
-                        height: '120px',
-                        background: '#f3f4f6',
-                        borderRadius: '12px',
-                        display: 'grid',
-                        placeItems: 'center',
-                        fontSize: '35px'
-                      }}>
-                        📦
-                      </div>
-                    )}
+                <div className="cart-items">
+                  {cart.items.map(item => (
+                    <article className="cart-item" key={item.cart_item_id}>
+                      {item.image_url ? (
+                        <img
+                          className="cart-item-image"
+                          src={productImage(item)}
+                          alt={item.title}
+                        />
+                      ) : (
+                        <div className="cart-item-placeholder">📦</div>
+                      )}
 
-                    <div style={{ flex: 1 }}>
-                      <h3>{item.title}</h3>
-                      <p>Price: {money(item.price)} × {item.quantity}</p>
-                      <p>Subtotal: {money(item.line_total)}</p>
+                      <div className="cart-item-details">
+                        <h3>{item.title}</h3>
+                        <p>{money(item.price)} × {item.quantity}</p>
+                        <strong>{money(item.line_total)}</strong>
+                      </div>
 
                       <button
-                        className="secondary-button"
+                        className="remove-button"
                         onClick={() => removeFromCart(item.product_id)}
                       >
                         Remove
                       </button>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  ))}
+                </div>
 
-                <h2>Cart total: {money(cart.total)}</h2>
-                <p style={{ fontSize: '13px', color: '#666' }}>
+                <div className="cart-summary">
+                  <span>Cart total</span>
+                  <strong>{money(cart.total)}</strong>
+                </div>
+
+                <p className="demo-disclaimer">
                   Demo checkout only. No real payment will be taken.
                 </p>
-                <button className="auth-submit" onClick={checkout}>
+
+                <button className="auth-submit checkout-button" onClick={checkout}>
                   Continue to Demo Checkout →
                 </button>
               </>
             )}
 
-            {cartNotice && <p className="auth-notice" role="status">{cartNotice}</p>}
-            <button className="back-home" onClick={() => setPage('home')}>
+            <StatusMessage>{cartNotice}</StatusMessage>
+
+            <button className="back-home" onClick={goHome}>
               ← Continue shopping
             </button>
             <button className="back-home" onClick={() => setPage('dashboard')}>
@@ -1167,38 +1243,56 @@ function App() {
       )}
 
       {page === 'orders' && (
-        <main className="auth-page">
-          <section className="auth-card" style={{ maxWidth: '760px' }}>
-            <div className="auth-logo">📦</div>
+        <main className="page-container">
+          <div className="page-heading">
             <span className="eyebrow">ORDER HISTORY</span>
             <h1>My Orders</h1>
+            <p>Keep track of your previous purchases.</p>
+          </div>
 
+          <section className="content-card wide-card">
             {ordersLoading ? (
-              <p>Loading orders...</p>
+              <div className="empty-state"><h3>Loading orders...</h3></div>
             ) : orders.length === 0 ? (
               <div className="empty-state">
+                <div className="empty-icon">🧾</div>
                 <h3>No orders yet</h3>
                 <p>Your demo purchases will appear here.</p>
+                <button className="primary-button" onClick={goHome}>
+                  Explore Marketplace
+                </button>
               </div>
             ) : (
-              orders.map(order => (
-                <article key={order.order_id} style={{
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '12px',
-                  padding: '16px',
-                  marginBottom: '14px'
-                }}>
-                  <h3>Order #{order.order_id}</h3>
-                  <p>Total: {money(order.total_amount)}</p>
-                  <p>Order status: {order.status}</p>
-                  <p>Demo payment: {order.payment_status}</p>
-                  {order.items.map((item, index) => (
-                    <p key={`${order.order_id}-${item.product_id}-${index}`}>
-                      {item.title} × {item.quantity} — {money(item.unit_price)}
-                    </p>
-                  ))}
-                </article>
-              ))
+              <div className="orders-list">
+                {orders.map(order => (
+                  <article className="order-card" key={order.order_id}>
+                    <div className="order-card-header">
+                      <div>
+                        <span className="eyebrow">ORDER</span>
+                        <h3>#{order.order_id}</h3>
+                      </div>
+                      <strong>{money(order.total_amount)}</strong>
+                    </div>
+
+                    <div className="order-meta">
+                      <span>Order status: <strong>{order.status}</strong></span>
+                      <span>Demo payment: <strong>{order.payment_status}</strong></span>
+                    </div>
+
+                    <div className="order-items">
+                      {order.items.map((item, index) => (
+                        <div
+                          className="order-item"
+                          key={`${order.order_id}-${item.product_id}-${index}`}
+                        >
+                          <span>{item.title} × {item.quantity}</span>
+                          <strong>{money(item.unit_price)}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  </article>
+                ))}
+              </div>
             )}
 
             <button className="back-home" onClick={() => setPage('dashboard')}>
@@ -1209,11 +1303,15 @@ function App() {
       )}
 
       <footer className="footer">
-        <button className="brand brand-button" onClick={() => setPage('home')}>
+        <button className="brand brand-button" onClick={goHome}>
           <span className="brand-icon">R</span>
           <span>ReUse<span className="brand-ai">AI</span></span>
         </button>
         <p>Give things another chance. © 2026 ReUse AI.</p>
+        <span className={`backend-indicator ${backendStatus === 'Connected' ? 'online' : 'offline'}`}>
+          <span className="status-dot" />
+          {backendStatus === 'Connected' ? 'System operational' : 'Checking connection'}
+        </span>
       </footer>
     </div>
   )
