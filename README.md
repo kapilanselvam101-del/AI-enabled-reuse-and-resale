@@ -1,35 +1,65 @@
-# ♻ ReUse AI – AI-Enabled Reuse and Resale Marketplace
 
-ReUse AI is a full-stack marketplace application designed to encourage reuse by allowing users to buy and sell pre-owned products.
+# ♻️ ReUse AI – Sustainable Reuse & Resale Marketplace
 
-The platform provides a simple interface for discovering products, listing unused items, managing shopping carts, and placing demo orders.
+A full-stack web application designed to promote sustainable shopping by connecting buyers and sellers through a digital reuse and resale marketplace.
+
+ReUse AI allows users to list pre-owned products, discover items, upload product images, add products to their cart, and place demo orders.
+
+---
+
+## 🌱 Project Overview
+
+ReUse AI aims to reduce waste and encourage a circular economy by making it easier for people to reuse and resell products.
+
+Instead of throwing away unused items, users can give them a second life by selling them to someone who needs them.
+
+---
 
 ## ✨ Features
 
+### 👤 User Management
 - User registration and login
-- Product marketplace
-- Product categories
-- Add and manage product listings
-- Product image uploads
-- Shopping cart
-- Order management
-- Demo checkout (no real money is charged)
-- PostgreSQL database integration
-- Responsive React interface
+- JWT-based authentication
+- Personal user dashboard
 
-## 🛠 Technology Stack
+### 🛍️ Marketplace
+- Browse available products
+- Explore product categories
+- View product information
+- Upload product images
+- Create product listings
+- View your own listings
 
-| Component | Technology |
+### 🛒 Shopping
+- Add products to cart
+- View cart items and total price
+- Demo checkout
+- View order history
+
+### 🎨 User Interface
+- Modern responsive design
+- Clean marketplace layout
+- Product cards and category navigation
+- Mobile-friendly interface
+
+---
+
+## 🧰 Technology Stack
+
+| Technology | Purpose |
 |---|---|
-| Frontend | React.js |
-| Build Tool | Vite |
-| Backend | Python FastAPI |
-| Database | PostgreSQL |
-| ORM | SQLAlchemy |
-| Validation | Pydantic |
-| API Testing | FastAPI Swagger UI |
+| React.js | Frontend |
+| Vite | Frontend development server |
+| CSS | Styling and responsive design |
+| Python | Backend programming |
+| FastAPI | REST API |
+| PostgreSQL | Database |
+| SQLAlchemy | Database ORM |
+| JWT | Authentication |
 
-## 📁 Project Structure
+---
+
+## 📂 Project Structure
 
 ```text
 REUSE PROJECT/
@@ -39,53 +69,50 @@ REUSE PROJECT/
 │   ├── database.py
 │   ├── models.py
 │   ├── schemas.py
-│   ├── security.py
-│   ├── init_db.py
-│   └── requirements.txt
+│   ├── requirements.txt
+│   └── uploads/
 │
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   └── main.jsx
+│   │
+│   ├── public/
 │   ├── package.json
-│   └── vite.config.js
+│   └── index.html
 │
-├── .gitignore
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
-## ⚙ Requirements
+---
+
+## ⚙️ Installation and Setup
+
+### 1. Prerequisites
 
 Install the following software:
 
-- Python 3.10 or newer
+- Python 3
 - Node.js and npm
 - PostgreSQL
 - Visual Studio Code
+- Git
 
-## 🚀 Installation and Setup
-
-### 1. Clone the repository
+### 2. Clone the Repository
 
 ```bash
 git clone https://github.com/kapilanselvam101-del/AI-enabled-reuse-and-resale.git
+```
+
+Navigate into the project:
+
+```bash
 cd AI-enabled-reuse-and-resale
 ```
 
-### 2. Configure PostgreSQL
-
-Install and start PostgreSQL.
-
-Create a database and configure the database connection in:
-
-```text
-backend/database.py
-```
-
-Use your own local PostgreSQL credentials. Never commit database passwords or secret keys.
-
-### 3. Start the backend
+### 3. Backend Setup
 
 Open a terminal:
 
@@ -99,7 +126,7 @@ Create a virtual environment:
 python -m venv .venv
 ```
 
-Activate it on Windows:
+Activate it on Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -111,13 +138,15 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Start FastAPI:
+Configure your PostgreSQL database connection using your local environment configuration.
+
+Start the backend:
 
 ```bash
-uvicorn main:app --reload
+python -m uvicorn main:app --reload
 ```
 
-Backend:
+Backend URL:
 
 http://127.0.0.1:8000
 
@@ -125,7 +154,7 @@ API documentation:
 
 http://127.0.0.1:8000/docs
 
-### 4. Start the frontend
+### 4. Frontend Setup
 
 Open another terminal:
 
@@ -139,44 +168,77 @@ Install dependencies:
 npm install
 ```
 
-Start React:
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Open the local URL displayed in the terminal, usually:
+If PowerShell blocks npm scripts on Windows, use:
+
+```powershell
+npm.cmd run dev
+```
+
+Frontend URL is displayed in the terminal, usually:
 
 http://localhost:5173
 
-## 🧪 Testing
+---
 
-- Register a new account.
-- Log in.
-- Browse marketplace categories.
-- Add a product listing.
-- Upload a product image.
-- Add products to the cart.
-- Complete a demo checkout.
-- View order history.
+## 🗄️ Database
+
+ReUse AI uses PostgreSQL to store application data.
+
+The database manages information such as:
+
+- User accounts
+- Product categories
+- Product listings
+- Shopping cart items
+- Orders and order details
+
+Configure your database credentials locally. Never upload passwords or secret environment variables to GitHub.
+
+---
 
 ## 💳 Payment Information
 
-The current checkout is a simulated demo payment. No real financial transaction or seller payout is performed.
+The current checkout process is a **demo checkout**.
 
-## 🤖 Future Enhancements
+No real payment is processed and no actual money is transferred.
+
+Real payment gateway integration is planned for a future version.
+
+---
+
+## 🚀 Future Enhancements
 
 - AI-powered product recommendations
 - AI-based product categorization
 - Real payment gateway integration
-- Seller payout functionality
-
-## 👨‍💻 Developer
-
-**Project:** ReUse AI  
-**Type:** Full-Stack Web Application  
-**Repository:** https://github.com/kapilanselvam101-del/AI-enabled-reuse-and-resale
+- Seller payout system
+- Product search and advanced filters
+- Product ratings and reviews
+- Notifications and messaging
+- Deployment to a cloud platform
 
 ---
 
-*Give things another chance. Buy better. Reuse more. Waste less.*
+## 🎯 Project Goal
+
+To encourage sustainable consumption by creating a convenient digital marketplace where unused products can find new owners.
+
+**Reduce Waste. Reuse More. Build a Sustainable Future.**
+
+---
+
+## 👨‍💻 Developer
+
+Developed as a full-stack development project using React, FastAPI, and PostgreSQL.
+
+---
+
+## 📜 License
+
+This project is currently developed for educational and portfolio purposes.
