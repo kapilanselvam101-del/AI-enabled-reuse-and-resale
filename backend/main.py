@@ -16,7 +16,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
-from database import get_db, SessionLocal
+from database import Base, engine, get_db, SessionLocal
 from models import User, Product, Category, CartItem, Order, OrderItem, Payment
 from schemas import (
     UserCreate,
@@ -66,6 +66,9 @@ app.mount(
 # CREATE MARKETPLACE CATEGORIES
 @app.on_event("startup")
 def create_default_categories():
+
+    Base.metadata.create_all(bind=engine)
+    
     category_names = [
         "Electronics",
         "Books",
