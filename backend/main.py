@@ -48,6 +48,7 @@ app.add_middleware(
         "http://localhost:5173",
         "http://localhost:5174",
         "https://ai-enabled-reuse-and-resale-ui76.vercel.app",
+        "https://ai-enabled-reuse-and-resale-q2st.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
